@@ -1,0 +1,22 @@
+Quick Sleep
+tp 63 67 91
+
+Barrel Land
+tp  78 63 94
+
+Attic
+tp 58 71 91
+
+Platform of Kings 
+tp 61 80 75
+
+Office
+tp 16 63 317
+
+Observation Tower
+tp 32 73 300
+
+Tower "safe floor?"
+tp 80 64 103
+
+/tp @e[type=villager_v2,r=3,c=1] 32 62 300

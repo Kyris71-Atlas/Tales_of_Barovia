@@ -1,0 +1,13 @@
+Sniper Spots
+
+Tower Outlook
+/tp 82 77 103
+
+West Wall
+/tp 39 72 45
+
+South Wall
+/20 70 72
+
+Town Hall Roof
+/57 77 90

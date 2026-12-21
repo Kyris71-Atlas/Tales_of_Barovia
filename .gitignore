@@ -1,0 +1,12 @@
+# Bedrock world database copy. Terrain and player data stay on this PC.
+Crawler/Crawler 121626/
+
+# Local path to the live save. Contains this machine's user folder.
+Crawler.txt
+
+# The other world's empty notes folder.
+Kyrunch/
+
+.DS_Store
+Thumbs.db
+desktop.ini

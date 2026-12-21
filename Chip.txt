@@ -1,0 +1,14 @@
+Me to Wolf
+/tp @s @e[type=wolf,c=1]
+
+Wolf to Me
+/tp @e[type=wolf,c=1] @s
+
+-----------------------------------
+
+Me to Chip
+/tp @s @e[type=wolf,name=Chip,c=1]
+
+Chip to Me
+/tp @e[type=wolf,name=Chip,c=1] @s
+

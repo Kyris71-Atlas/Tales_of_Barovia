@@ -1,0 +1,7 @@
+/tp @e[type=villager_v2,r=3,c=1] 32 62 300
+
+Tower "safe floor?"
+tp 80 64 103
+
+Platform of Kings
+tp 61 80 75
