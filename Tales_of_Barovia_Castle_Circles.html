@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tales of Barovia | Castle circles</title>
+<style>
+:root{color-scheme:dark;--bg:#121618;--surface:#1c2225;--line:#384044;--muted:#a8b0b0;--text:#f4f0e8;--gold:#c6a775;--green:#a3c59f;--amber:#e1b278}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Georgia,"Palatino Linotype",Palatino,serif}a{color:var(--gold)}header{border-bottom:1px solid var(--line);background:#171c1e}.top{max-width:1100px;margin:auto;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px}.brand{letter-spacing:.08em;font-size:16px;color:var(--gold)}.topnav{font-family:system-ui,sans-serif;font-size:13px;display:flex;gap:20px;flex-wrap:wrap}.topnav a{text-decoration:none;color:var(--muted)}.topnav a:hover{color:var(--text)}
+main{max-width:1100px;margin:auto;padding:38px 28px 64px}h1,h2,p{margin:0}h1{font:normal clamp(34px,5vw,52px)/1.1 Georgia,serif}h2{font:normal 26px Georgia,serif;margin-bottom:8px}.sub{margin-top:10px;max-width:680px;color:var(--muted)}.kicker{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-family:system-ui,sans-serif;font-size:12px;margin-bottom:8px}
+.pie-layout{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:center;margin-top:28px}.pie-layout svg{width:100%;height:auto}table{width:100%;border-collapse:collapse}th,td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:baseline;text-align:left}th{font-weight:normal;color:var(--text)}td{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.swatch{display:inline-block;width:.75rem;height:.75rem;margin-right:8px;border-radius:2px;vertical-align:-1px;border:1px solid rgba(244,240,232,.28)}
+.note{margin-top:22px;color:var(--muted);font-size:14px}.rings{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:16px}.ring{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 10px 16px;text-align:center}.ring svg{width:120px;height:120px}.ring strong{display:block;margin-top:6px}.ring p{color:var(--muted);font-size:13px;margin-top:4px}.pct{font-family:system-ui,sans-serif;font-size:18px;fill:var(--text)}
+@media(max-width:850px){.pie-layout,.rings{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){main,.top{padding-left:14px;padding-right:14px}.rings{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">TALES OF BAROVIA</div><nav class="topnav" aria-label="Castle pages"><a href="Barovia_Cover.html">Cover</a><a href="Tales_of_Barovia_Castle_Construction.html">Materials</a></nav></div></header>
+<main>
+<p class="kicker">Castle Moonstar</p>
+<h1>The target</h1>
+<p class="sub">This circle is the gathering plan. It uses the target for each material, in stacks and a remainder. It does not move when you play. The on-hand count lives on the materials page and goes stale after a session.</p>
+<div class="pie-layout">
+<svg id="pie" viewBox="0 0 320 320" role="img" aria-label="Circle of the Castle Moonstar gathering targets"></svg>
+<table id="legend"></table>
+</div>
+<p class="note" id="totalLine"></p>
+<h2 style="margin-top:42px">On hand, December 21</h2>
+<p class="sub">Each ring is how much of that target was in the December 21 save. Play for a few minutes and these rings are old. The circle above is not.</p>
+<div class="rings" id="rings"></div>
+</main>
+<script>
+const baseline=[
+{id:'stone',name:'Stone family',target:2048,have:1314,unit:'blocks',color:'#c8c2b6'},
+{id:'deep',name:'Deepslate family',target:1024,have:686,unit:'blocks',color:'#5d7380'},
+{id:'tuff',name:'Tuff',target:512,have:334,unit:'blocks',color:'#8d8474'},
+{id:'spruce',name:'Spruce logs',target:512,have:29,unit:'logs',color:'#6d8f62'},
+{id:'oak',name:'Oak logs',target:256,have:17,unit:'logs',color:'#c4a15a'},
+{id:'darkoak',name:'Dark oak logs',target:256,have:9,unit:'logs',color:'#6a4634'},
+{id:'iron',name:'Iron ingots',target:256,have:265,unit:'ingots',color:'#d8b35f'},
+{id:'glass',name:'Glass',target:128,have:107,unit:'blocks',color:'#9ec4c8'},
+{id:'lantern',name:'Lanterns',target:64,have:15,unit:'lanterns',color:'#e1b278'},
+{id:'lava',name:'Lava buckets',target:2,have:2,unit:'buckets',color:'#c45c32'}
+];
+const key='tales-of-barovia-castle-construction-v1';
+function stacks(n){let s=Math.floor(n/64),r=n%64;return n===0?'0':(s?s+' stack'+(s!==1?'s':''):'')+(s&&r?' + ':'')+(r?r:'')}
+function stackLine(n,unit){return unit==='buckets'?(n===1?'1 bucket':n+' buckets'):stacks(n)}
+function integer(v){return Number.isInteger(v)&&v>=0&&v<=100000000}
+let custom={};
+try{
+  const saved=JSON.parse(localStorage.getItem(key)||'{}');
+  baseline.forEach(function(m){const o=saved[m.id];if(o&&integer(o.target)&&integer(o.have))custom[m.id]={target:o.target,have:o.have}});
+}catch(e){}
+const list=baseline.map(function(m){return Object.assign({},m,custom[m.id]||{})});
+const total=list.reduce(function(sum,m){return sum+m.target},0);
+const slices=list.slice().sort(function(a,b){return b.target-a.target||a.name.localeCompare(b.name)});
+const cx=160,cy=160,r=146;
+let angle=-Math.PI/2;
+const paths=slices.map(function(m){
+  const sweep=total?m.target/total*Math.PI*2:0;
+  const a0=angle,a1=angle+sweep;angle=a1;
+  const large=sweep>Math.PI?1:0;
+  const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+  const d='M '+cx+','+cy+' L '+x0.toFixed(2)+','+y0.toFixed(2)+' A '+r+','+r+' 0 '+large+',1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z';
+  return {m:m,d:d,pct:total?m.target/total*100:0};
+});
+document.getElementById('pie').innerHTML=paths.map(function(slice){
+  return '<path fill="'+slice.m.color+'" stroke="#121618" stroke-width="1.5" d="'+slice.d+'"><title>'+slice.m.name+', '+stackLine(slice.m.target,slice.m.unit)+'</title></path>';
+}).join('');
+document.getElementById('legend').innerHTML=paths.map(function(slice){
+  const pct=slice.pct.toFixed(1);
+  return '<tr><th><span class="swatch" style="background:'+slice.m.color+'"></span>'+slice.m.name+'</th><td>'+stackLine(slice.m.target,slice.m.unit)+' · '+pct+'%</td></tr>';
+}).join('');
+document.getElementById('totalLine').textContent='The plan adds to '+stackLine(total,'blocks')+' of mixed materials. Lava is counted as buckets, not as a stack. A slice is that material’s share of the plan, not how full the chests are.';
+const circ=2*Math.PI*46;
+document.getElementById('rings').innerHTML=list.map(function(m){
+  const pct=m.target===0?100:Math.min(100,Math.round(m.have/m.target*100));
+  const need=Math.max(0,m.target-m.have);
+  const dash=(pct/100*circ).toFixed(2);
+  const needText=need?(stackLine(need,m.unit)+' still needed'):'Target met';
+  return '<div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="'+m.name+' '+pct+' percent of target"><circle cx="60" cy="60" r="46" fill="none" stroke="#343c3e" stroke-width="10"/><circle cx="60" cy="60" r="46" fill="none" stroke="'+(need?'#c6a775':'#a3c59f')+'" stroke-width="10" stroke-dasharray="'+dash+' '+circ.toFixed(2)+'" transform="rotate(-90 60 60)"/><text class="pct" x="60" y="66" text-anchor="middle">'+pct+'%</text></svg><strong>'+m.name+'</strong><p>Target '+stackLine(m.target,m.unit)+'</p><p>'+needText+'</p></div>';
+}).join('');
+</script>
+</body>
+</html>
